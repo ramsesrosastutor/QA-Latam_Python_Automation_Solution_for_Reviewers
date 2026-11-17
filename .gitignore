@@ -1,2 +1,9 @@
+# Python - Virtual environment
 .venv/
+
+# PyCharm - IDE configuration
 .idea/
+
+# Python - Cache files
+__pycache__/
+*.pyc
