@@ -1,52 +1,90 @@
 import helpers
 import data
+from pages import UrbanRoutesPage
+from selenium import webdriver
+
 
 class TestUrbanRoutes:
 
     @classmethod
     def setup_class(cls):
+        # no modificar
+        from selenium.webdriver import DesiredCapabilities
+        capabilities = DesiredCapabilities.CHROME
+        capabilities["goog:loggingPrefs"] = {'performance': 'ALL'}
+        cls.driver = webdriver.Chrome()
+        cls.routes_page = UrbanRoutesPage(cls.driver)
+        cls.routes_page.driver.get(data.URBAN_ROUTES_URL)
+        # Revisa que la URL no ha expirado
         if helpers.is_url_reachable(data.URBAN_ROUTES_URL):
             print("Conectado al servidor de Urban Routes")
         else:
             print("No se puede conectar a Urban Routes, verifica que el servidor esté encendido.")
 
+
     def test_set_route(self):
-        # Validar la configuración de las direcciones de origen y destino.
-        # Agregar en S9
-        pass
+        address_from = data.ADDRESS_FROM
+        address_to = data.ADDRESS_TO
+        self.routes_page.set_route(address_from, address_to)
+
+        assert self.routes_page.read_campo_desde() == address_from
+        assert self.routes_page.read_campo_hasta() == address_to
+
 
     def test_select_plan(self):
-        # Verificar la selección del plan de viaje solicitado.
-        # Agregar en S9
-        pass
+        self.routes_page.click_boton_pedir_taxi()
+        self.routes_page.click_tarjeta_tarifa_comfort()
+
+        assert self.routes_page.read_tarjeta_de_tarifa_seleccionada() == "Comfort"
+
 
     def test_fill_phone_number(self):
-        # Validar el ingreso del número de teléfono del pasajero.
-        # Agregar en S9
-        pass
+        self.routes_page.click_boton_agregar_numero_de_telefono()
+        self.routes_page.set_campo_ingresar_numero_de_telefono(data.PHONE_NUMBER)
+        self.routes_page.click_boton_siguiente_en_modal_de_numero_de_telefono()
+        self.routes_page.set_campo_codigo_sms()
+        self.routes_page.click_boton_confirmar_numero_de_telefono()
+
+        assert self.routes_page.read_numero_de_telefono_guardado_en_el_formulario() == data.PHONE_NUMBER
+
 
     def test_fill_card(self):
-        # Verificar el registro de una tarjeta como metodo de pago.
-        # Agregar en S9
-        pass
+        self.routes_page.click_boton_agregar_metodo_de_pago()
+        self.routes_page.click_boton_agregar_tarjeta()
+        self.routes_page.set_campo_ingresar_numero_de_tarjeta(data.CARD_NUMBER)
+        self.routes_page.set_campo_ingresar_codigo_de_tarjeta(data.CARD_CODE)
+        self.routes_page.click_boton_confirmacion_agregar_tarjeta()
+
+        assert self.routes_page.read_tipo_de_metodo_de_pago() == "Tarjeta"
+
+        self.routes_page.click_boton_cerrar_modal_de_agregar_tarjeta()
+
 
     def test_comment_for_driver(self):
-        # Validar que se pueda agregar un comentario para el conductor.
-        # Agregar en S9
-        pass
+        self.routes_page.set_campo_ingresar_comentario(data.MESSAGE_FOR_DRIVER)
+
+        assert self.routes_page.read_campo_ingresar_comentario() == data.MESSAGE_FOR_DRIVER
+
 
     def test_order_blanket_and_handkerchiefs(self):
-        # Verificar la solicitud de una manta y pañuelos.
-        # Agregar en S9
-        pass
+        self.routes_page.click_boton_agregar_manta_y_panuelos()
+
+        assert self.routes_page.read_estado_del_boton_agregar_manta_y_panuelos() == True
+
 
     def test_order_2_ice_creams(self):
-        # Validar la solicitud de dos helados durante el pedido.
         for _ in range(2):
-            # Agregar en S9
-            pass
+            self.routes_page.click_boton_sumar_un_helado()
+
+        assert self.routes_page.read_cantidad_de_helados() == '2'
+
 
     def test_car_search_model_appears(self):
-        # Verificar que aparezca la interfaz de búsqueda de automóvil.
-        # Agregar en S9
-        pass
+        self.routes_page.click_boton_para_ordenar_taxi()
+
+        assert self.routes_page.read_modal_de_busqueda_de_automovil() == True
+
+
+    @classmethod
+    def teardown_class(cls):
+        cls.driver.quit()
