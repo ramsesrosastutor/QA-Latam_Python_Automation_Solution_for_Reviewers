@@ -9,17 +9,18 @@ class TestUrbanRoutes:
     @classmethod
     def setup_class(cls):
         # no modificar
+        # Revisa que la URL no ha expirado antes de abrir el navegador
+        if not helpers.is_url_reachable(data.URBAN_ROUTES_URL):
+            raise Exception("Cannot connect to Urban Routes. Check the server is on and still running")
+        print("Connected to the Urban Routes server")
         from selenium.webdriver import DesiredCapabilities
         capabilities = DesiredCapabilities.CHROME
         capabilities["goog:loggingPrefs"] = {'performance': 'ALL'}
         cls.driver = webdriver.Chrome()
+        cls.driver.implicitly_wait(5)
         cls.routes_page = UrbanRoutesPage(cls.driver)
         cls.routes_page.driver.get(data.URBAN_ROUTES_URL)
-        # Revisa que la URL no ha expirado
-        if helpers.is_url_reachable(data.URBAN_ROUTES_URL):
-            print("Conectado al servidor de Urban Routes")
-        else:
-            print("No se puede conectar a Urban Routes, verifica que el servidor esté encendido.")
+
 
 
     def test_set_route(self):
